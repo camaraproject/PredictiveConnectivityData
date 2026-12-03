@@ -9,6 +9,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
   # * Max and min height allowed
   # * Include the signal strength allowed
   # * Whether `PRIVATE_KEY_JWT` is accepted as `sinkCredential.credentialType`
+  # * Whether asynchronous processing is supported (it determines whether scenarios 07, 08 and 14 or scenario 422.07 apply)
   # * Max size of the response(Combination of area, startTime, endTime, service level and precision requested) supported for a sync response
   # * Max size of the response(Combination of area, startTime, endTime, service level and precision requested) supported for an async response
   # * Limitations about max complexity of requested area allowed
@@ -27,7 +28,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the resource "/predictive-connectivity-data/vwip/retrieve"
     And the header "Content-Type" is set to "application/json"
     And the header "Authorization" is set to a valid access token
-    And the header "x-correlator" complies with the schema at "/components/schemas/XCorrelator"
+    And the header "x-correlator" complies with the schema at "#/components/schemas/XCorrelator"
     And the request body is set by default to a request body compliant with the schema
 
   # Happy path scenarios
@@ -41,7 +42,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "SUPPORTED_AREA"
     And the response property "$.timedConnectivityData" intervals fully cover the requested time range from "$.startTime" to "$.endTime"
     And the response property "$.timedConnectivityData[*].cellConnectivityData[*].geohash" is a valid Geohash inside the request area
@@ -57,7 +58,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "PART_OF_AREA_NOT_SUPPORTED"
     And the response property "$.timedConnectivityData" intervals fully cover the requested time range from "$.startTime" to "$.endTime"
     And there is at least one item in response property "$.timedConnectivityData[*].cellConnectivityData[*]"
@@ -74,7 +75,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "AREA_NOT_SUPPORTED"
     And the response property "$.timedConnectivityData" is an empty array
 
@@ -89,7 +90,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "SUPPORTED_AREA"
     And the response property "$.timedConnectivityData" intervals fully cover the requested time range from "$.startTime" to "$.endTime"
     And the response property "$.timedConnectivityData[*].cellConnectivityData[*]" contains one cell per geohash in the request property "$.area.geohashes"
@@ -108,7 +109,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "PART_OF_AREA_NOT_SUPPORTED"
     And the response property "$.timedConnectivityData" intervals fully cover the requested time range from "$.startTime" to "$.endTime"
     And there is at least one item in response property "$.timedConnectivityData[*].cellConnectivityData[*]"
@@ -127,7 +128,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "AREA_NOT_SUPPORTED"
     And the response property "$.timedConnectivityData" is an empty array
 
@@ -146,7 +147,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response includes property "$.operationId"
     And the request with the response body will be received at the address of the request property "$.sink" with property "$.operationId" equal to response property "$.operationId"
     And the request will have header "Authorization" set to "Bearer " + the value of the request property "$.sinkCredential.accessToken"
-    And the request body complies with the OAS schema at "/components/schemas/ConnectivityDataAsyncResponse"
+    And the request body complies with the OAS schema at "#/components/schemas/ConnectivityDataAsyncResponse"
 
   @predictive_connectivity_data_08_async_operation_not_completed_scenario
   Scenario: Validate async callback when operation fails
@@ -164,7 +165,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And there has been a problem processing the request asynchronously
     And the request with the response body will be received at the address of the request property "$.sink" with property "$.operationId" equal to response property "$.operationId"
     And the request will have header "Authorization" set to "Bearer " + the value of the request property "$.sinkCredential.accessToken"
-    And the request body complies with the OAS schema at "/components/schemas/ConnectivityDataAsyncResponse"
+    And the request body complies with the OAS schema at "#/components/schemas/ConnectivityDataAsyncResponse"
     And the request body will have property "$.status" equal to "OPERATION_NOT_COMPLETED" and includes property "$.statusInfo"
 
   @predictive_connectivity_data_09_custom_precision_success_scenario
@@ -177,7 +178,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
 
   @predictive_connectivity_data_10_concrete_network_type_success_scenario
   Scenario: Validate success response for a request specifying the network type for which the connectivity data is to be obtained
@@ -189,7 +190,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
 
   @predictive_connectivity_data_11_concrete_height_success_scenario
   Scenario: Validate success response for a request specifying the height for which the connectivity data is to be obtained
@@ -201,11 +202,12 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.timedConnectivityData[*].cellConnectivityData[*].layerConnectivities[*]" has only 1 item, corresponding to the layer containing the requested height
     And the response property "$.requestedHeight" is equal to the request property "$.height"
 
-  # If signal strength is not supported by the implementation this scenario will not apply. Therefore the request body property "$.includeSignalStrength" will be ignored and only connectivity quality will be returned.
+  # This scenario applies only if signal strength is supported by the implementation.
+  # If it is not supported, see scenario predictive_connectivity_data_16_include_signal_strength_not_supported.
   @predictive_connectivity_data_12_include_signal_strength
   Scenario: Validate success response for a request including signal strength
     Given the request body property "$.area" is set to a valid testing area within supported regions
@@ -216,7 +218,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "SUPPORTED_AREA"
     And the response property "$.timedConnectivityData[*].cellConnectivityData[*].layerConnectivities[*]" is not empty
     And the response property "$.timedConnectivityData[*].cellConnectivityData[*]" have properties "layerConnectivities[*]" and "layerSignalStrengths[*]" having the same length
@@ -230,7 +232,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     Then the response status code is 200
     And the response header "Content-Type" is "application/json"
     And the response header "x-correlator" has same value as the request header "x-correlator"
-    And the response body complies with the OAS schema at "/components/schemas/ConnectivityDataResponse"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
     And the response property "$.status" value is "SUPPORTED_AREA"
     And the response property "$.timedConnectivityData" intervals fully cover the requested time range from "$.startTime" to "$.endTime"
     And the response property "$.timedConnectivityData[*].cellConnectivityData[*].geohash" is a valid Geohash inside the request area
@@ -257,7 +259,64 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response does not include property "$.sinkCredential"
     And the request with the response body will be received at the address of the request property "$.sink" with property "$.operationId" equal to response property "$.operationId"
     And the request will have header "Authorization" set to "Bearer " + an access token requested to the request property "$.sinkCredential.tokenUri" with the request property "$.sinkCredential.clientId"
-    And the request body complies with the OAS schema at "/components/schemas/ConnectivityDataAsyncResponse"
+    And the request body complies with the OAS schema at "#/components/schemas/ConnectivityDataAsyncResponse"
+
+  # Signal strength scenarios
+  # The API consumer knows whether it requested signal strength, so the behaviours are:
+  # - not requested (false or not included): "$.layerSignalStrengths" is never included
+  # - requested and supported: "$.layerSignalStrengths" is included with the same length as "$.layerConnectivities" (null items where no data is available)
+  # - requested but not supported: the request is not rejected, and "$.layerSignalStrengths" is not included
+
+  @predictive_connectivity_data_15_include_signal_strength_false
+  Scenario: Validate success response for a request not requesting signal strength
+    Given the request body property "$.area" is set to a valid testing area within supported regions
+    And the request body properties "$.startTime" and "$.endTime" are valid future date-times, with "$.endTime" later than "$.startTime"
+    And the request body property "$.serviceLevel" is set to a valid communication service level
+    And the request body property "$.includeSignalStrength" is not present or is set to false
+    When the request "retrieveConnectivity" is sent
+    Then the response status code is 200
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
+    And the response property "$.status" value is "SUPPORTED_AREA"
+    And the response property "$.timedConnectivityData[*].cellConnectivityData[*].layerConnectivities[*]" is not empty
+    And the response property "$.timedConnectivityData[*].cellConnectivityData[*].layerSignalStrengths" is not included in the response
+
+  # This scenario applies only if signal strength is NOT supported by the implementation.
+  @predictive_connectivity_data_16_include_signal_strength_not_supported
+  Scenario: Validate success response for a request including signal strength when it is not supported by the implementation
+    Given signal strength is not supported by the API provider
+    And the request body property "$.area" is set to a valid testing area within supported regions
+    And the request body properties "$.startTime" and "$.endTime" are valid future date-times, with "$.endTime" later than "$.startTime"
+    And the request body property "$.serviceLevel" is set to a valid communication service level
+    And the request body property "$.includeSignalStrength" is set to true
+    When the request "retrieveConnectivity" is sent
+    Then the response status code is 200
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
+    And the response property "$.status" value is "SUPPORTED_AREA"
+    And the response property "$.timedConnectivityData[*].cellConnectivityData[*].layerConnectivities[*]" is not empty
+    And the response property "$.timedConnectivityData[*].cellConnectivityData[*].layerSignalStrengths" is not included in the response
+
+  # This scenario applies only if signal strength is supported by the implementation.
+  @predictive_connectivity_data_17_include_signal_strength_partial_data
+  Scenario: Validate success response for a request including signal strength when part of the signal strength data is not available
+    Given signal strength is supported by the API provider
+    And the request body property "$.area" is set to a valid testing POLYGON area partially within the supported regions
+    And the request body properties "$.startTime" and "$.endTime" are valid future date-times, with "$.endTime" later than "$.startTime"
+    And the request body property "$.serviceLevel" is set to a valid communication service level
+    And the request body property "$.includeSignalStrength" is set to true
+    When the request "retrieveConnectivity" is sent
+    Then the response status code is 200
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
+    And the response property "$.status" value is "PART_OF_AREA_NOT_SUPPORTED"
+    And the response property "$.timedConnectivityData[*].cellConnectivityData[*]" have properties "layerConnectivities[*]" and "layerSignalStrengths[*]" having the same length
+    And there is at least one item in response property "$.timedConnectivityData[*].cellConnectivityData[*]"
+    And that item has the array property "$.timedConnectivityData[*].cellConnectivityData[*].layerConnectivities[*]" containing only "ND" values
+    And that item has the array property "$.timedConnectivityData[*].cellConnectivityData[*].layerSignalStrengths[*]" containing only null values
 
   # Error scenarios
 
@@ -468,7 +527,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
   @predictive_connectivity_data_400.18_invalid_geohash_format
   Scenario: Error 400 when a geohash in the list does not comply with the Geohash format
     Given the request body property "$.area.areaType" is set to "GEOHASHLIST"
-    And the request body property "$.area.geohashes" contains a value that does not comply with the schema at "/components/schemas/Geohash"
+    And the request body property "$.area.geohashes" contains a value that does not comply with the schema at "#/components/schemas/Geohash"
     When the request "retrieveConnectivity" is sent
     Then the response status code is 400
     And the response header "Content-Type" is "application/json"
@@ -488,7 +547,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
 
   @predictive_connectivity_data_400.20_schema_not_compliant
   Scenario: Error 400 when the request body does not comply with the schema
-    Given the request body is not compliant with the OAS schema at "/components/schemas/RetrieveConnectivityRequest"
+    Given the request body is not compliant with the OAS schema at "#/components/schemas/RetrieveConnectivityRequest"
     When the request "retrieveConnectivity" is sent
     Then the response status code is 400
     And the response header "x-correlator" has same value as the request header "x-correlator"
@@ -533,7 +592,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
   # The x-correlator sent in the request is invalid, so the response is not expected to echo it back
   @predictive_connectivity_data_400.24_invalid_x_correlator
   Scenario: Error 400 when the x-correlator header does not comply with the schema
-    Given the request header "x-correlator" is not compliant with the schema at "/components/schemas/XCorrelator"
+    Given the request header "x-correlator" is not compliant with the schema at "#/components/schemas/XCorrelator"
     When the request "retrieveConnectivity" is sent
     Then the response status code is 400
     And the response header "Content-Type" is "application/json"
@@ -603,29 +662,24 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_PRECISION"
     And the response property "$.message" contains a user friendly text
 
-  @predictive_connectivity_data_422.02_too_big_synchronous_response
-  #To test this scenario provided values for "$.area.boundary", "$.startTime", "$.endTime" and "$.precision" MUST generate a response too big for a synchronous response
-  Scenario: Error 422 when the response is too big for a sync response
+  @predictive_connectivity_data_422.02_too_big_response
+  #To test the sync-only case, provided values MUST generate a response too big for synchronous but processable asynchronously
+  #To test the sync-and-async case, provided values MUST generate a too big response in both sync and async scenarios. Unlike 422.07, this error is caused by the size of the request and applies even when the implementation does support asynchronous processing
+  Scenario Outline: Error 422 when the response is too big for <scenario>
     Given the request body properties "$.area.boundary", "$.startTime", "$.endTime" and "$.precision" are set to valid values
     When the request "retrieveConnectivity" is sent
     Then the response status code is 422
     And the response header "Content-Type" is "application/json"
     And the response property "$.status" is 422
-    And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_SYNC_RESPONSE"
+    And the response property "$.code" is "<error_code>"
     And the response property "$.message" contains a user friendly text
 
-  @predictive_connectivity_data_422.03_too_big_request
-  #To test this scenario provided values for "$.area.boundary", "$.startTime", "$.endTime" and "$.precision" MUST generate a too big response in both sync and async scenarios
-  Scenario: Error 422 when the response is too big for a sync and async response
-    Given the request body properties "$.area.boundary", "$.startTime", "$.endTime" and "$.precision" are set to valid values
-    When the request "retrieveConnectivity" is sent
-    Then the response status code is 422
-    And the response header "Content-Type" is "application/json"
-    And the response property "$.status" is 422
-    And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_REQUEST"
-    And the response property "$.message" contains a user friendly text
+    Examples:
+      | scenario               | error_code                                             |
+      | a sync response        | PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_SYNC_RESPONSE |
+      | a sync and async response | PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_REQUEST    |
 
-  @predictive_connectivity_data_422.04_unsupported_area_type
+  @predictive_connectivity_data_422.03_unsupported_area_type
   #To test this scenario the implementation must not support the GEOHASHLIST area type
   Scenario: Error 422 when the requested areaType is not supported by the implementation
     Given the request body property "$.area.areaType" is set to "GEOHASHLIST"
@@ -638,7 +692,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_AREA_TYPE"
     And the response property "$.message" contains a user friendly text
 
-  @predictive_connectivity_data_422.05_unsupported_geohash_precision
+  @predictive_connectivity_data_422.04_unsupported_geohash_precision
   #To test this scenario at least one geohash must use a precision (length) not supported by the implementation
   Scenario: Error 422 when a geohash in the list uses a precision not supported by the implementation
     Given the request body property "$.area.areaType" is set to "GEOHASHLIST"
@@ -651,7 +705,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_PRECISION"
     And the response property "$.message" contains a user friendly text
 
-  @predictive_connectivity_data_422.06_unsupported_service_level
+  @predictive_connectivity_data_422.05_unsupported_service_level
   #To test this scenario the requested serviceLevel must be a valid enum value not supported by the implementation
   Scenario: Error 422 when the requested serviceLevel is not supported by the implementation
     Given the request body property "$.serviceLevel" is set to a valid but not supported communication service level
@@ -662,7 +716,7 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_SERVICE_LEVEL"
     And the response property "$.message" contains a user friendly text
 
-  @predictive_connectivity_data_422.07_private_key_jwt_not_configured
+  @predictive_connectivity_data_422.06_private_key_jwt_not_configured
   #To test this scenario the API consumer must not have a JWK Set pre-configured for PRIVATE_KEY_JWT authentication
   Scenario: Error 422 when PRIVATE_KEY_JWT is requested and no JWK Set is configured for the API consumer
     Given the API provider has no JWK Set configured for the API consumer used in the test
@@ -674,6 +728,22 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And the response property "$.status" is 422
     And the response property "$.code" is "PRIVATE_KEY_JWT_NOT_CONFIGURED"
     And the response property "$.message" contains a user friendly text
+
+  @predictive_connectivity_data_422.07_unsupported_async_response
+  #To test this scenario the implementation must not support asynchronous processing. The request MUST be small enough to be served synchronously, so that the error is caused by the lack of asynchronous support and not by the size of the request
+  Scenario: Error 422 when sink is provided but the implementation does not support asynchronous processing
+    Given the request body property "$.area" is set to a valid testing area within supported regions
+    And the request body properties "$.startTime" and "$.endTime" are valid future date-times, with "$.endTime" later than "$.startTime"
+    And the request body property "$.serviceLevel" is set to a valid communication service level
+    And the request body properties "$.area", "$.precision", "$.startTime" and "$.endTime" are set to values small enough to be processed synchronously
+    And the request body property "$.sink" is set to a valid HTTPS URL
+    When the request "retrieveConnectivity" is sent
+    Then the response status code is 422
+    And the response header "Content-Type" is "application/json"
+    And the response property "$.status" is 422
+    And the response property "$.code" is "PREDICTIVE_CONNECTIVITY_DATA.UNSUPPORTED_ASYNC_RESPONSE"
+    And the response property "$.message" contains a user friendly text
+    And no request is received at the address of the request property "$.sink"
 
   # Error 429 scenarios
 
