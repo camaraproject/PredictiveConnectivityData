@@ -318,6 +318,19 @@ Feature: CAMARA Predictive Connectivity Data API, vwip
     And that item has the array property "$.timedConnectivityData[*].cellConnectivityData[*].layerConnectivities[*]" containing only "ND" values
     And that item has the array property "$.timedConnectivityData[*].cellConnectivityData[*].layerSignalStrengths[*]" containing only null values
 
+  @predictive_connectivity_data_18_tele_operation_service_level_success_scenario
+  # To test this scenario the implementation must support the TELE_OPERATION service level
+  Scenario: Validate success response for a request with the TELE_OPERATION service level
+    Given the request body property "$.area" is set to a valid testing POLYGON area wholly within the supported regions
+    And the request body properties "$.startTime" and "$.endTime" are valid future date-times, with "$.endTime" later than "$.startTime"
+    And the request body property "$.serviceLevel" is set to "TELE_OPERATION"
+    When the request "retrieveConnectivity" is sent
+    Then the response status code is 200
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response body complies with the OAS schema at "#/components/schemas/ConnectivityDataResponse"
+    And the response property "$.status" value is "SUPPORTED_AREA"
+
   # Error scenarios
 
   # Error 400 scenarios
